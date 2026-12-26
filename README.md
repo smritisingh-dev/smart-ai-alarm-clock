@@ -1,24 +1,30 @@
-# Smart AI Alarm Clock (DSA + Python + AI + LLM + OpenCV + MediaPipe)
+# Smart AI Alarm Clock
 
-Ek student-friendly, innovative project jisme alarm **sirf tabhi band hota hai** jab aap uthkar camera ke samne required physical activity complete karte hain.
+A simple, student-friendly alarm clock project built with **Python, Basic DSA, AI, LLM, OpenCV, and MediaPipe**.
+The alarm stops only after you wake up and complete a physical activity in front of the camera.
 
-## Features (All 4 Pillars + Computer Vision)
+## Key Features
 - **Basic DSA (`dsa_engine.py`)**:
-  - **Sorting** (Insertion Sort): alarms ko time aur priority ke hisab se sort karta hai.
-  - **Binary Search**: sorted alarm list se next upcoming alarm aur insert position turant nikalta hai.
-  - **Hash Map (`dict`)**: alarm details aur snooze count ka O(1) lookup.
-  - **Queue (`deque`) & Stack (`list`)**: upcoming alarms (FIFO) aur snoozed history (LIFO).
-- **AI (`ai_llm_engine.py`)**: Snooze history + time of day se wake-up difficulty score (0–100) predict karta hai aur activity adjust karta hai.
-- **LLM (`ai_llm_engine.py`)**: Personalized morning motivation / challenge message (Gemini API optional via `GEMINI_API_KEY`; offline fallback built-in).
-- **OpenCV + MediaPipe (`vision_activity.py`)**: Webcam se real-time body pose track karke **Hands Up Hold** ya **Arm Raises (reps)** verify karta hai.
+  - **Sorting (Insertion Sort):** Sorts alarms by time and priority.
+  - **Binary Search:** Quickly finds the next upcoming alarm and the right insert position.
+  - **Hash Map (`dict`):** Stores alarm details and snooze counts for fast lookup.
+  - **Queue (`deque`):** Manages upcoming alarms in FIFO order.
+  - **Stack (`list`):** Tracks snoozed alarms in LIFO order.
+- **AI (`ai_llm_engine.py`)**:
+  - Calculates a wake-up difficulty score (0–100) using alarm time and snooze history.
+- **LLM (`ai_llm_engine.py`)**:
+  - Generates a short, motivating wake-up message (supports Gemini API with `GEMINI_API_KEY`, plus an offline fallback).
+  - Includes a quick basic-DSA brain-check quiz.
+- **OpenCV + MediaPipe (`vision_activity.py`)**:
+  - Tracks your body pose through the webcam and checks **Hands Up Hold**, **Arm Raises (5 reps)**, or **Squats (5 reps)**.
 
-## Quick Start
+## How to Run Locally
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-### Optional: Enable Live Gemini LLM Messages
+### Optional: Enable Gemini LLM Messages
 ```powershell
 $env:GEMINI_API_KEY="YOUR_API_KEY"
 streamlit run app.py
