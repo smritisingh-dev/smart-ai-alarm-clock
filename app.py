@@ -36,6 +36,14 @@ st.set_page_config(
 )
 
 
+TASK_INSTRUCTIONS = {
+    "Hands Up Hold": "Raise BOTH hands above your shoulders and hold steady until the timer finishes.",
+    "Head Turn / Shake": "Slowly turn your head LEFT and RIGHT clearly in front of the camera.",
+    "Arm Raises (5 reps)": "Raise BOTH arms straight up, then lower them down — repeat 5 times.",
+    "Squats (5 reps)": "Stand in frame, bend knees into a squat and stand back up — repeat 5 times.",
+}
+
+
 def play_browser_alarm_sound() -> None:
     """Loop a continuous alarm beep inside the browser until the alarm panel is dismissed."""
     components.html(
@@ -210,6 +218,17 @@ if st.session_state.active_alarm_id and st.session_state.active_alarm_id in mana
         play_browser_alarm_sound()
     if st.session_state.llm_message:
         st.info(f"🤖 **LLM Coach:** {st.session_state.llm_message}")
+
+    # Clear task instructions + completion tracker
+    how_to = TASK_INSTRUCTIONS.get(active_alarm.activity, "Complete the selected activity in front of the camera.")
+    done_steps = 0
+    total_steps = 2 if require_quiz else 1
+    if require_quiz and st.session_state.quiz_passed:
+        done_steps += 1
+    pct = int((done_steps / total_steps) * 100)
+    with st.container(border=True):
+        st.markdown(f"**How to complete:** {how_to}")
+        st.progress(done_steps / total_steps, text=f"Task Progress: {done_steps}/{total_steps} step(s) done ({pct}%)")
 
     # Optional quick DSA quiz
     if require_quiz and not st.session_state.quiz_passed and st.session_state.active_quiz:
