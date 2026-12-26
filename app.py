@@ -116,7 +116,7 @@ manager: AlarmManager = st.session_state.manager
 
 st.title("⏰ Smart AI Alarm Clock")
 st.caption(
-    "Basic DSA (Sorting, Binary Search, Hash Map, Queue, Stack)  •  Python  •  AI  •  LLM  •  OpenCV + MediaPipe"
+    "Wake up on time with smart reminders, AI motivation, and camera activity verification."
 )
 
 # ---------------------------------------------------------------------------
@@ -151,7 +151,7 @@ with st.sidebar:
                     hold_seconds=hold_seconds,
                 )
             )
-            st.success(f"Added '{label}' at {time_str} (Binary Search insert index: {insert_idx})")
+            st.success(f"Alarm added: '{label}' at {time_str}")
 
     st.divider()
     enable_sound = st.checkbox("🔊 Enable Alarm Sound", value=True)
@@ -171,13 +171,13 @@ next_alarm, bs_steps = binary_search_next_alarm(sorted_alarms, current_minutes)
 
 col1, col2, col3, col4 = st.columns(4)
 with col1:
-    st.metric("Next Alarm (Binary Search)", next_alarm.time_str if next_alarm else "None")
+    st.metric("Next Alarm", next_alarm.time_str if next_alarm else "None")
 with col2:
-    st.metric("Binary Search Steps", f"{bs_steps} step(s)")
+    st.metric("Next Activity", next_alarm.activity if next_alarm else "—")
 with col3:
-    st.metric("Total Alarms (Hash Map)", len(manager.alarm_map))
+    st.metric("Total Alarms", len(manager.alarm_map))
 with col4:
-    st.metric("Snooze Stack Size", len(manager.snooze_stack))
+    st.metric("Snoozed Count", len(manager.snooze_stack))
 
 # Auto-trigger when current HH:MM matches an enabled alarm
 current_hhmm = now.strftime("%H:%M")
@@ -312,10 +312,10 @@ if st.session_state.active_alarm_id and st.session_state.active_alarm_id in mana
 # ---------------------------------------------------------------------------
 # Tabs: Alarms | DSA Visualizer | AI Insights
 # ---------------------------------------------------------------------------
-tab_alarms, tab_dsa, tab_ai = st.tabs(["⏰ Alarms", "🧠 DSA Visualizer", "📊 AI Insights"])
+tab_alarms, tab_dsa, tab_ai = st.tabs(["⏰ Alarms", "📋 Schedule & History", "📊 Insights"])
 
 with tab_alarms:
-    st.subheader("📋 Sorted Alarms (Insertion Sort)")
+    st.subheader("Your Alarms")
     if not sorted_alarms:
         st.info("No alarms yet. Add one from the sidebar!")
     for alarm in sorted_alarms:
