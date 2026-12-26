@@ -13,10 +13,10 @@ from typing import Dict, List
 
 
 _OFFLINE_QUIZZES = [
-    {"q": "Binary Search kis tarah ke array par kaam karta hai?", "options": ["Sorted", "Unsorted", "Random"], "answer": "Sorted"},
-    {"q": "Queue kis principle par kaam karta hai?", "options": ["FIFO", "LIFO", "Random"], "answer": "FIFO"},
-    {"q": "Stack kis principle par kaam karta hai?", "options": ["LIFO", "FIFO", "Sorted"], "answer": "LIFO"},
-    {"q": "Hash Map lookup ki average time complexity kya hai?", "options": ["O(1)", "O(n)", "O(n^2)"], "answer": "O(1)"},
+    {"q": "Binary Search works on which type of array?", "options": ["Sorted", "Unsorted", "Random"], "answer": "Sorted"},
+    {"q": "Queue follows which principle?", "options": ["FIFO", "LIFO", "Random"], "answer": "FIFO"},
+    {"q": "Stack follows which principle?", "options": ["LIFO", "FIFO", "Sorted"], "answer": "LIFO"},
+    {"q": "What is the average lookup time of a Hash Map?", "options": ["O(1)", "O(n)", "O(n^2)"], "answer": "O(1)"},
 ]
 
 
@@ -86,11 +86,11 @@ def generate_llm_wakeup_message(
 
             client = genai.Client(api_key=api_key)
             prompt = (
-                f"You are a friendly, energetic Smart Alarm Clock coach for a student. "
+                f"You are a friendly Smart Alarm Clock coach for a student. "
                 f"Alarm label: '{label}'. Snooze count: {snooze_count}. "
                 f"AI wake-up difficulty: {difficulty['level']} ({difficulty['score']}/100). "
                 f"To stop the alarm, the student must do '{activity}' for {hold_seconds} seconds in front of the camera. "
-                f"Write a short 2-line motivating wake-up message in simple Hinglish/English."
+                f"Write a short 2-line motivating wake-up message in simple English."
             )
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
@@ -103,17 +103,17 @@ def generate_llm_wakeup_message(
 
     if difficulty["level"] == "Hard":
         return (
-            f"Good morning! '{label}' ke liye {snooze_count} snooze ho chuke hain — "
-            f"ab uthne ka time hai! Camera ke samne {activity} ({hold_seconds}s) complete karo aur alarm band karo."
+            f"Good morning! You snoozed '{label}' {snooze_count} time(s). "
+            f"Time to get up — complete {activity} ({hold_seconds}s) in front of the camera to stop the alarm."
         )
     if difficulty["level"] == "Medium":
         return (
-            f"Rise and shine! '{label}' active hai. "
-            f"Bas {hold_seconds} seconds ka {activity} camera mein dikhao — energy turant boost ho jayegi!"
+            f"Rise and shine! '{label}' is ringing. "
+            f"Complete {activity} for {hold_seconds} seconds in front of the camera to start your day."
         )
     return (
-        f"Great start! '{label}' time ho gaya hai. "
-        f"Quick {activity} ({hold_seconds}s) complete karo aur aaj ka din strong shuru karo!"
+        f"Good morning! It is time for '{label}'. "
+        f"Do a quick {activity} ({hold_seconds}s) in front of the camera to turn off the alarm."
     )
 
 
