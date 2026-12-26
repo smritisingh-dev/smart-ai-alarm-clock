@@ -7,6 +7,7 @@ Combines Basic DSA + Python + AI + LLM + OpenCV + MediaPipe.
 import time
 from datetime import datetime
 import streamlit as st
+import streamlit.components.v1 as components
 
 try:
     import winsound  # Windows built-in beep sound
@@ -33,6 +34,39 @@ st.set_page_config(
     page_icon="⏰",
     layout="wide",
 )
+
+
+def play_browser_alarm_sound() -> None:
+    """Play a repeating alarm beep directly inside the browser using Web Audio API."""
+    components.html(
+        """
+        <script>
+        (function() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                function beep(freq, start, dur) {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.value = freq;
+                    gain.gain.value = 0.25;
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + start);
+                    osc.stop(ctx.currentTime + start + dur);
+                }
+                beep(880, 0.0, 0.25);
+                beep(1174, 0.3, 0.25);
+                beep(880, 0.7, 0.25);
+                beep(1174, 1.0, 0.25);
+            } catch (e) {}
+        })();
+        </script>
+        """,
+        height=0,
+    )
 
 
 def play_alarm_beep() -> None:
@@ -106,7 +140,7 @@ with st.sidebar:
             st.success(f"Added '{label}' at {time_str} (Binary Search insert index: {insert_idx})")
 
     st.divider()
-    enable_sound = st.checkbox("🔊 Enable Beep Sound", value=SOUND_AVAILABLE)
+    enable_sound = st.checkbox("🔊 Enable Alarm Sound", value=True)
     require_quiz = st.checkbox("🧠 Require DSA Quiz + Camera", value=False)
     st.markdown(
         "**Camera Mode:** "
@@ -142,6 +176,8 @@ if st.session_state.active_alarm_id and st.session_state.active_alarm_id in mana
     diff = predict_wakeup_difficulty(manager.completion_history, target_hour, active_alarm.snooze_count)
 
     st.error(f"🔔 **ALARM RINGING:** {active_alarm.label} ({active_alarm.time_str}) — Activity Required to Stop!")
+    if enable_sound:
+        play_browser_alarm_sound()
     if st.session_state.llm_message:
         st.info(f"🤖 **LLM Coach:** {st.session_state.llm_message}")
 
