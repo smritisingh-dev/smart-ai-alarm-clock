@@ -37,7 +37,7 @@ st.set_page_config(
 
 
 def play_browser_alarm_sound() -> None:
-    """Play a repeating alarm beep directly inside the browser using Web Audio API."""
+    """Loop a continuous alarm beep inside the browser until the alarm panel is dismissed."""
     components.html(
         """
         <script>
@@ -46,21 +46,24 @@ def play_browser_alarm_sound() -> None:
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
-                function beep(freq, start, dur) {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = "sine";
-                    osc.frequency.value = freq;
-                    gain.gain.value = 0.25;
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(ctx.currentTime + start);
-                    osc.stop(ctx.currentTime + start + dur);
+                function playPattern() {
+                    if (ctx.state === "suspended") { ctx.resume(); }
+                    function beep(freq, start, dur) {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = "sine";
+                        osc.frequency.value = freq;
+                        gain.gain.value = 0.25;
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime + start);
+                        osc.stop(ctx.currentTime + start + dur);
+                    }
+                    beep(880, 0.0, 0.22);
+                    beep(1174, 0.28, 0.22);
                 }
-                beep(880, 0.0, 0.25);
-                beep(1174, 0.3, 0.25);
-                beep(880, 0.7, 0.25);
-                beep(1174, 1.0, 0.25);
+                playPattern();
+                setInterval(playPattern, 1100);
             } catch (e) {}
         })();
         </script>
@@ -117,7 +120,10 @@ with st.sidebar:
         label = st.text_input("Alarm Label", value="Revision Time")
         time_val = st.time_input("Time", value=datetime.strptime("06:45", "%H:%M").time())
         priority = st.selectbox("Priority", options=[3, 2, 1], format_func=lambda x: {3: "High", 2: "Medium", 1: "Low"}[x])
-        activity = st.selectbox("Camera Activity to Dismiss", ["Hands Up Hold", "Arm Raises (5 reps)", "Squats (5 reps)"])
+        activity = st.selectbox(
+            "Camera Activity to Dismiss",
+            ["Hands Up Hold", "Head Turn / Shake", "Arm Raises (5 reps)", "Squats (5 reps)"],
+        )
         hold_seconds = st.slider("Hold Duration (seconds)", min_value=3, max_value=15, value=5)
         submitted = st.form_submit_button("Add Alarm", use_container_width=True)
 
@@ -164,6 +170,30 @@ with col3:
     st.metric("Total Alarms (Hash Map)", len(manager.alarm_map))
 with col4:
     st.metric("Snooze Stack Size", len(manager.snooze_stack))
+
+# Auto-trigger when current HH:MM matches an enabled alarm
+current_hhmm = now.strftime("%H:%M")
+if "dismissed_minute" not in st.session_state:
+    st.session_state.dismissed_minute = {}
+
+if st.session_state.active_alarm_id is None:
+    for a in sorted_alarms:
+        if a.enabled and a.time_str == current_hhmm and st.session_state.dismissed_minute.get(a.id) != current_hhmm:
+            target_hour = int(a.time_str.split(":")[0])
+            diff = predict_wakeup_difficulty(manager.completion_history, target_hour, a.snooze_count)
+            st.session_state.active_alarm_id = a.id
+            st.session_state.active_quiz = get_wakeup_quiz()
+            st.session_state.quiz_passed = False
+            st.session_state.llm_message = generate_llm_wakeup_message(
+                a.label, diff, a.snooze_count, a.activity, a.hold_seconds
+            )
+            break
+
+# Show friendly reminder if next alarm is within 10 minutes
+if next_alarm and st.session_state.active_alarm_id is None:
+    mins_left = next_alarm.to_minutes() - current_minutes
+    if 0 < mins_left <= 10:
+        st.warning(f"⏰ Reminder: '{next_alarm.label}' rings in {mins_left} minute(s) at {next_alarm.time_str}!")
 
 st.divider()
 
