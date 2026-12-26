@@ -114,9 +114,28 @@ if "quiz_passed" not in st.session_state:
 
 manager: AlarmManager = st.session_state.manager
 
-st.title("⏰ Smart AI Alarm Clock")
-st.caption(
-    "Wake up on time with smart reminders, AI motivation, and camera activity verification."
+st.markdown(
+    """
+    <div style="
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border: 1px solid #334155;
+        border-top: 4px solid #10b981;
+        border-radius: 16px;
+        padding: 28px 32px;
+        margin-bottom: 20px;
+    ">
+        <div style="color: #34d399; font-weight: 700; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;">
+            Smart Wake-Up Assistant
+        </div>
+        <h1 style="color: #f8fafc; margin: 6px 0 8px 0; font-size: 36px; font-weight: 800;">
+            ⏰ Smart AI Alarm Clock
+        </h1>
+        <p style="color: #cbd5e1; margin: 0; font-size: 16px;">
+            Set your alarms, get timely reminders, and complete a quick activity in front of your camera to turn off the alarm.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 # ---------------------------------------------------------------------------
