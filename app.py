@@ -151,7 +151,7 @@ if st.session_state.active_alarm_id and st.session_state.active_alarm_id in mana
                 st.success("✅ Correct! Now complete the camera activity to stop the alarm.")
                 st.rerun()
             else:
-                st.warning("❌ Galat jawab! Phir se try karo.")
+                st.warning("Wrong answer. Please try again.")
 
     can_verify = (not require_quiz) or st.session_state.quiz_passed
 
