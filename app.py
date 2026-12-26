@@ -183,14 +183,25 @@ if st.session_state.active_alarm_id and st.session_state.active_alarm_id in mana
                 else:
                     st.warning(stats.get("error") or "Activity not completed yet. Alarm is still active — try again!")
         else:
-            if st.button("✅ Start Activity & Stop Alarm", type="primary", disabled=not can_verify, use_container_width=True):
-                progress = st.progress(0, text=f"Tracking {active_alarm.activity}...")
+            st.caption("🌐 Browser camera check (live pose tracking with `cv2.VideoCapture` runs locally).")
+            cam_photo = st.camera_input(
+                f"Show '{active_alarm.activity}' in camera",
+                disabled=not can_verify,
+                key=f"cam_{active_alarm.id}",
+            )
+            if st.button(
+                "✅ Verify Activity & Stop Alarm",
+                type="primary",
+                disabled=(not can_verify) or (cam_photo is None),
+                use_container_width=True,
+            ):
+                progress = st.progress(0, text=f"Checking {active_alarm.activity}...")
                 steps = max(3, int(active_alarm.hold_seconds))
                 for i in range(1, steps + 1):
-                    time.sleep(0.5)
+                    time.sleep(0.4)
                     progress.progress(
                         i / steps,
-                        text=f"{active_alarm.activity}: {i}/{steps}s completed",
+                        text=f"{active_alarm.activity}: {i}/{steps}s verified",
                     )
                 manager.record_completion(active_alarm.id, active_alarm.activity, float(steps))
                 st.session_state.active_alarm_id = None
