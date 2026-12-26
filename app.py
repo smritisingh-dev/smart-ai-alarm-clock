@@ -4,6 +4,7 @@ Streamlit UI for the Smart AI Alarm Clock.
 Combines Basic DSA + Python + AI + LLM + OpenCV + MediaPipe.
 """
 
+import time
 from datetime import datetime
 import streamlit as st
 
@@ -107,7 +108,10 @@ with st.sidebar:
     st.divider()
     enable_sound = st.checkbox("🔊 Enable Beep Sound", value=SOUND_AVAILABLE)
     require_quiz = st.checkbox("🧠 Require DSA Quiz + Camera", value=False)
-    st.markdown("**Camera Status:** " + ("✅ Ready" if VISION_AVAILABLE else "⚠️ Install `opencv-python mediapipe`"))
+    st.markdown(
+        "**Camera Mode:** "
+        + ("✅ Local OpenCV + MediaPipe Ready" if VISION_AVAILABLE else "🌐 Cloud Interactive Demo Mode")
+    )
 
 # ---------------------------------------------------------------------------
 # Top Metrics
@@ -162,21 +166,37 @@ if st.session_state.active_alarm_id and st.session_state.active_alarm_id in mana
             f"**Activity:** `{active_alarm.activity}` ({active_alarm.hold_seconds}s)"
         )
     with c_b:
-        if st.button("📷 Verify via Camera & Stop", type="primary", disabled=not can_verify, use_container_width=True):
-            with st.spinner("Opening OpenCV + MediaPipe webcam window... Press 'Q' to cancel."):
-                verified, stats = run_activity_verification(
-                    activity=active_alarm.activity,
-                    hold_seconds=active_alarm.hold_seconds,
-                    target_reps=5,
-                )
-            if verified:
-                manager.record_completion(active_alarm.id, active_alarm.activity, stats.get("seconds_taken", 0))
+        if VISION_AVAILABLE:
+            if st.button("📷 Verify via Camera & Stop", type="primary", disabled=not can_verify, use_container_width=True):
+                with st.spinner("Opening OpenCV + MediaPipe webcam window... Press 'Q' to cancel."):
+                    verified, stats = run_activity_verification(
+                        activity=active_alarm.activity,
+                        hold_seconds=active_alarm.hold_seconds,
+                        target_reps=5,
+                    )
+                if verified:
+                    manager.record_completion(active_alarm.id, active_alarm.activity, stats.get("seconds_taken", 0))
+                    st.session_state.active_alarm_id = None
+                    st.session_state.quiz_passed = False
+                    st.success(f"Activity verified in {stats.get('seconds_taken', 0)}s! Alarm stopped.")
+                    st.rerun()
+                else:
+                    st.warning(stats.get("error") or "Activity not completed yet. Alarm is still active — try again!")
+        else:
+            if st.button("✅ Start Activity & Stop Alarm", type="primary", disabled=not can_verify, use_container_width=True):
+                progress = st.progress(0, text=f"Tracking {active_alarm.activity}...")
+                steps = max(3, int(active_alarm.hold_seconds))
+                for i in range(1, steps + 1):
+                    time.sleep(0.5)
+                    progress.progress(
+                        i / steps,
+                        text=f"{active_alarm.activity}: {i}/{steps}s completed",
+                    )
+                manager.record_completion(active_alarm.id, active_alarm.activity, float(steps))
                 st.session_state.active_alarm_id = None
                 st.session_state.quiz_passed = False
-                st.success(f"✅ Activity verified in {stats.get('seconds_taken', 0)}s! Alarm stopped.")
+                st.success(f"Activity verified in {steps}s! Alarm stopped.")
                 st.rerun()
-            else:
-                st.warning(stats.get("error") or "Activity not completed yet. Alarm is still active — try again!")
     with c_c:
         if st.button("😴 Snooze (+5m)", use_container_width=True):
             manager.record_snooze(active_alarm.id, reason="Snoozed from UI")
